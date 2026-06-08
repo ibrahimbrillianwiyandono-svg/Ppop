@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warung Makan Digital</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.header{
+    background:linear-gradient(45deg,#ff6b6b,#feca57);
+    color:white;
+    text-align:center;
+    padding:30px;
+}
+
+.header h1{
+    font-size:40px;
+}
+
+.main{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    padding:20px;
+}
+
+.section{
+    background:#f5f5f5;
+    padding:20px;
+    border-radius:15px;
+}
+
+.section h2{
+    margin-bottom:20px;
+    color:#333;
+}
+
+.menu-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+}
+
+.menu-item{
+    background:white;
+    border-radius:12px;
+    padding:15px;
+    text-align:center;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+.menu-item:hover{
+    transform:translateY(-5px);
+}
+
+.menu-item img{
+    width:100px;
+    height:100px;
+    object-fit:cover;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.price{
+    color:#ff6b6b;
+    font-weight:bold;
+    margin-top:5px;
+}
+
+.cart-item{
+    background:white;
+    margin-bottom:10px;
+    padding:10px;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+button{
+    cursor:pointer;
+}
+
+.qty-btn{
+    width:30px;
+    height:30px;
+    border:none;
+    border-radius:50%;
+    background:#ff6b6b;
+    color:white;
+    font-weight:bold;
+}
+
+.checkout{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:#4ecdc4;
+    color:white;
+    font-size:18px;
+    margin-top:20px;
+}
+
+.total{
+    margin-top:20px;
+    font-size:25px;
+    font-weight:bold;
+    text-align:center;
+    color:#ff6b6b;
+}
+
+@media(max-width:768px){
+    .main{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🍽️ Warung Makan Digital</h1>
+        <p>Sistem Penjualan Makanan & Minuman</p>
+    </div>
+
+    <div class="main">
+
+        <!-- MENU -->
+        <div class="section">
+            <h2>📋 Menu</h2>
+
+            <div class="menu-grid">
+
+                <div class="menu-item" onclick="addToCart('Nasi Goreng',25000)">
+                    <img src="Nasi-Goreng.jpg" alt="">
+                    <h3>Nasi Goreng</h3>
+                    <div class="price">Rp 25.000</div>
+                </div>
+
+                <div class="menu-item" onclick="addToCart('Ayam Bakar',30000)">
+                    <img src="https://via.placeholder.com/100" alt="">
+                    <h3>Ayam Bakar</h3>
+                    <div class="price">Rp 30.000</div>
+                </div>
+
+                <div class="menu-item" onclick="addToCart('Mie Goreng',22000)">
+                    <img src="https://via.placeholder.com/100" alt="">
+                    <h3>Mie Goreng</h3>
+                    <div class="price">Rp 22.000</div>
+                </div>
+
+                <div class="menu-item" onclick="addToCart('Es Teh',5000)">
+                    <img src="https://via.placeholder.com/100" alt="">
+                    <h3>Es Teh</h3>
+                    <div class="price">Rp 5.000</div>
+                </div>
+
+                <div class="menu-item" onclick="addToCart('Jus Jeruk',12000)">
+                    <img src="https://via.placeholder.com/100" alt="">
+                    <h3>Jus Jeruk</h3>
+                    <div class="price">Rp 12.000</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- KERANJANG -->
+        <div class="section">
+            <h2>🛒 Keranjang</h2>
+
+            <div id="cart"></div>
+
+            <div class="total">
+                Total: Rp <span id="total">0</span>
+            </div>
+
+            <button class="checkout" onclick="checkout()">
+                Checkout
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+let cart = [];
+let total = 0;
+
+function addToCart(name, price){
+
+    cart.push({
+        name:name,
+        price:price
+    });
+
+    total += price;
+
+    renderCart();
+}
+
+function renderCart(){
+
+    let cartHTML = "";
+
+    cart.forEach((item,index)=>{
+
+        cartHTML += `
+        <div class="cart-item">
+            <div>
+                <b>${item.name}</b><br>
+                Rp ${item.price.toLocaleString()}
+            </div>
+
+            <button class="qty-btn" onclick="removeItem(${index})">
+                X
+            </button>
+        </div>
+        `;
+    });
+
+    document.getElementById("cart").innerHTML = cartHTML;
+    document.getElementById("total").innerHTML = total.toLocaleString();
+}
+
+function removeItem(index){
+
+    total -= cart[index].price;
+
+    cart.splice(index,1);
+
+    renderCart();
+}
+
+function checkout(){
+
+    if(cart.length === 0){
+        alert("Keranjang kosong!");
+        return;
+    }
+
+    alert("Pembayaran berhasil!\nTotal: Rp " + total.toLocaleString());
+
+    cart = [];
+    total = 0;
+
+    renderCart();
+}
+</script>
+
+</body>
+</html>
